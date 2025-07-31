@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ログイン | Touring Record</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #f3f3f3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #333;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    input[type="email"],
+    input[type="password"],
+    input[type="submit"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+    input[type="submit"] {
+      background-color: #2c8f2c;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    input[type="submit"]:hover {
+      background-color: #246e24;
+    }
+    .signup-link {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .signup-link a {
+      color: #2c8f2c;
+      text-decoration: none;
+    }
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+    .error-message {
+      color: #e74c3c;
+      font-size: 15px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ログイン</h1>
+
+  <!-- エラーメッセージがあれば表示 -->
+  <?php if (!empty($_GET['error'])): ?>
+    <div class="error-message"><?= htmlspecialchars($_GET['error']) ?></div>
+  <?php endif; ?>
+
+  <form action="login.php" method="post">
+    <label>メールアドレス：</label>
+    <input type="email" name="email" required>
+
+    <label>パスワード：</label>
+    <input type="password" name="password" required>
+
+    <input type="submit" value="ログイン">
+
+    <div class="signup-link">
+      アカウントをお持ちでない方は <a href="signup.html">こちらから新規登録</a>
+    </div>
+  </form>
+</body>
+</html>

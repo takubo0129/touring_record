@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>記録入力 | Touring Record</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      background-color: #f0f0f0;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c8f2c;
+    }
+
+    form {
+      background: #fff;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+
+    input[type="submit"] {
+      margin-top: 20px;
+      background-color: #2c8f2c;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    input[type="submit"]:hover {
+      background-color: #246e24;
+    }
+  </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">🏍️ Touring Record</div>
+        <nav class="nav">
+          <a href="dashboard.php">ホーム</a>
+          <a href="form.html">＋記録追加</a>
+          <a href="record.html">一覧検索</a>
+          <a href="calendar.html">カレンダー</a>
+          <a href="logout.php">ログアウト</a>
+        </nav>
+      </header>
+  <h1>ツーリング記録の登録</h1>
+  <form action="insert.php" method="post">
+    <label>日付：</label>
+    <input type="date" name="tour_date" required>
+
+    <label>出発地：</label>
+    <input type="text" name="departure" required>
+
+    <label>目的地：</label>
+    <input type="text" name="destination" required>
+
+    <label>経由地：</label>
+    <input type="text" name="via">
+
+    <label>出発時間：</label>
+    <input type="time" name="departure_time">
+
+    <label>帰宅時間：</label>
+    <input type="time" name="return_time">
+
+    <label for="cost">費用（円）</label>
+    <select id="cost" name="cost" required>
+      <option value="" disabled selected>選択してください</option>
+      <option value="1000未満">1000円未満</option>
+      <option value="1000-2000">1000〜2000円</option>
+      <option value="2000-3000">2000〜3000円</option>
+      <option value="3000-4000">3000〜4000円</option>
+      <option value="4000-5000">4000〜5000円</option>
+      <option value="5000-6000">5000〜6000円</option>
+      <option value="6000-7000">6000〜7000円</option>
+      <option value="7000-8000">7000〜8000円</option>
+      <option value="8000-9000">8000〜9000円</option>
+      <option value="9000-10000">9000〜10000円</option>
+      <option value="10000-20000">10000〜20000円</option>
+      <option value="20000-30000">20000〜30000円</option>
+      <option value="30000-40000">30000〜40000円</option>
+      <option value="40000-50000">40000〜50000円</option>
+      <option value="50000以上">50000円以上</option>
+    </select>
+    
+
+    <label>満足度（1〜5）：</label>
+    <select name="satisfaction">
+      <option value="1">★☆☆☆☆</option>
+      <option value="2">★★☆☆☆</option>
+      <option value="3">★★★☆☆</option>
+      <option value="4">★★★★☆</option>
+      <option value="5">★★★★★</option>
+    </select>
+
+    <label>備考：</label>
+    <textarea name="notes" rows="4"></textarea>
+
+    <input type="submit" value="登録する">
+  </form>
+</body>
+</html>

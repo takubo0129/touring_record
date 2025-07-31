@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>記録一覧 | Touring Record</title>
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="search_filter.js"></script>
+</head>
+<body>
+   
+    <header class="site-header">
+        <div class="logo">🏍️ Touring Record</div>
+        <nav class="nav">
+          <a href="dashboard.php">ホーム</a>
+          <a href="form.html">＋記録追加</a>
+          <a href="record.html">一覧検索</a>
+          <a href="calendar.html">カレンダー</a>
+          <a href="logout.php">ログアウト</a>
+        </nav>
+      </header>
+  <!-- ハンバーガーメニューなどが入る場合ここに追加予定 -->
+
+  <header>
+    <h1>ツーリング記録一覧</h1>
+  </header>
+
+  <main>
+    <!-- 🔍 検索・フィルター機能エリア -->
+    <section id="search-filter">
+      <input type="text" id="searchInput" placeholder="目的地で検索（例: 箱根）" />
+
+      <select id="filterSelect">
+        <option value="">満足度で絞り込み</option>
+        <option value="5">★★★★★（5）以上</option>
+        <option value="4">★★★★（4）以上</option>
+        <option value="3">★★★（3）以上</option>
+      </select>
+
+      <button id="clearFilter">フィルター解除</button>
+    </section>
+
+    <!-- 📋 記録表示エリア -->
+    <section>
+      <h2>記録一覧</h2>
+      <div id="recordList">
+        <!-- JSでカードがここに追加される -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Touring Record</p>
+  </footer>
+</body>
+</html>

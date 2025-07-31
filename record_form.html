@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ツーリング記録追加 | Touring Record</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f2f2f2;
+      padding: 2rem;
+    }
+    form {
+      background: white;
+      padding: 2rem;
+      max-width: 600px;
+      margin: auto;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 0.75rem;
+      width: 100%;
+      font-size: 1rem;
+      margin-top: 1.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1b5e20;
+    }
+  </style>
+</head>
+<body>
+   
+  <form action="route_insert.php" method="POST">
+    <h2>ツーリング記録フォーム</h2>
+
+    <label for="date">日付</label>
+    <input type="date" id="date" name="date" required>
+
+    <label for="departure">出発地</label>
+    <input type="text" id="departure" name="departure" required>
+
+    <label for="destination">目的地</label>
+    <input type="text" id="destination" name="destination" required>
+
+    <label for="distance">総距離 (km)</label>
+    <input
+      type="number"
+      id="distance"
+      name="distance"
+      min="0"
+      step="1"
+      required
+      placeholder="例: 100"
+      inputmode="numeric"
+    >
+
+    <label for="start_time">出発時刻</label>
+    <input type="time" id="start_time" name="start_time">
+
+    <label for="return_time">帰宅時刻</label>
+    <input type="time" id="return_time" name="return_time">
+
+    <label for="cost">費用（円）</label>
+    <select id="cost" name="cost" required>
+      <option value="" disabled selected>選択してください</option>
+      <option value="1000未満">1000円未満</option>
+      <option value="1000-2000">1000〜2000円</option>
+      <option value="2000-3000">2000〜3000円</option>
+      <option value="3000-4000">3000〜4000円</option>
+      <option value="4000-5000">4000〜5000円</option>
+      <option value="5000-6000">5000〜6000円</option>
+      <option value="6000-7000">6000〜7000円</option>
+      <option value="7000-8000">7000〜8000円</option>
+      <option value="8000-9000">8000〜9000円</option>
+      <option value="9000-10000">9000〜10000円</option>
+      <option value="10000-20000">10000〜20000円</option>
+      <option value="20000-30000">20000〜30000円</option>
+      <option value="30000-40000">30000〜40000円</option>
+      <option value="40000-50000">40000〜50000円</option>
+      <option value="50000以上">50000円以上</option>
+    </select>
+
+    <label for="route">コース</label>
+    <textarea id="route" name="route" rows="3"></textarea>
+
+    <label for="rating">満足度</label>
+    <select id="rating" name="rating">
+      <option value="5">★★★★★（最高）</option>
+      <option value="4">★★★★☆</option>
+      <option value="3">★★★☆☆</option>
+      <option value="2">★★☆☆☆</option>
+      <option value="1">★☆☆☆☆</option>
+    </select>
+
+    <label for="note">備考</label>
+    <textarea id="note" name="note" rows="3"></textarea>
+
+    <button type="submit">記録を保存する</button>
+  </form>
+
+  <script>
+    // 数字以外＆全角数字も防ぐ（distance用）
+    document.getElementById('distance').addEventListener('input', function (e) {
+      this.value = this.value
+        .replace(/[^\d]/g, '')   // 数字以外消す
+        .replace(/[\uFF10-\uFF19]/g, c => c.charCodeAt(0) - 0xFF10); // 全角→半角
+    });
+  </script>
+</body>
+</html>
