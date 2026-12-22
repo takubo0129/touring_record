@@ -4,7 +4,16 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 date_default_timezone_set('Asia/Tokyo');
 umask(0077);
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
+$mapsKey = getenv('GOOGLE_MAPS_BROWSER_KEY') ?: '';
+$mapsPolicy = $mapsKey ? " https://*.googleapis.com https://*.gstatic.com https://*.google.com" : '';
+$policy = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; "
+    . "img-src 'self' data: https://tile.openstreetmap.org$mapsPolicy; style-src 'self' 'unsafe-inline'";
+if ($mapsKey) {
+    $policy .= " https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+        . "script-src 'self' https://maps.googleapis.com https://maps.gstatic.com; "
+        . "connect-src 'self' data: blob:$mapsPolicy; frame-src 'self' https://*.google.com; worker-src 'self' blob:";
+}
+header('Content-Security-Policy: '.$policy);
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
@@ -18,14 +27,15 @@ session_start([
 header('Cache-Control: private, no-store');
 
 $root = dirname(__DIR__);
-foreach (['database', 'journal', 'account', 'demo', 'photos', 'actions', 'view'] as $module) {
+foreach (['database', 'journal', 'account', 'demo', 'photos', 'sharing', 'actions', 'view', 'route-view'] as $module) {
     require "$root/app/$module.php";
 }
 
 $pages = [
     'home'=>'ホーム', 'rides'=>'記録一覧', 'calendar'=>'カレンダー', 'stamps'=>'スタンプ帳',
     'ride'=>'旅の記録', 'form'=>'記録を追加', 'signup'=>'新規登録', 'login'=>'ログイン',
-    'profile'=>'プロフィール', 'photo'=>'写真',
+    'profile'=>'プロフィール', 'photo'=>'写真', 'plans'=>'コース', 'share'=>'コースを共有',
+    'shared'=>'共有コース', 'policy'=>'利用規約・プライバシー',
 ];
 $page = value($_GET, 'p', 'home');
 $id = (int) value($_GET, 'id');
@@ -38,6 +48,16 @@ try {
     // PHP's development server also forwards unknown paths to index.php.
     if (!empty($_SERVER['PATH_INFO']) || !isset($pages[$page])) {
         throw new OutOfBoundsException();
+    }
+    if (in_array($page, ['shared', 'policy'], true)) {
+        session_write_close();
+        header('Referrer-Policy: no-referrer');
+        header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet');
+        if ($page === 'shared') {
+            $route = publicRoute(database($dbPath), value($_GET, 'key'));
+        }
+        require "$root/views/public.php";
+        exit;
     }
     $db = database($dbPath);
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], value($_POST, 'csrf'))) {
@@ -59,9 +79,15 @@ try {
         echo $image;
         exit;
     }
-    $ride = ($page === 'ride' || ($page === 'form' && $id)) ? ownRide($db, $uid, $id) : null;
-    if ($page === 'form' && $ride) {
-        $pages['form'] = '記録を編集';
+    $ride = (in_array($page, ['ride','share']) || ($page === 'form' && $id)) ? ownRide($db, $uid, $id) : null;
+    $plan = $ride ? (bool) $ride['is_plan'] : ($page === 'plans' || ($page === 'form' && value($_GET, 'plan') === '1'));
+    $copyId = (int) value($_GET, 'from');
+    $source = $page === 'form' && !$ride && $copyId ? ownRide($db, $uid, $copyId) : null;
+    if (($source && needsRouteReview($source)) || ($page === 'share' && needsRouteReview($ride))) {
+        redirect('?p=form&id='.($source['id'] ?? $id), '先に旧版の経由地を確認してください');
+    }
+    if ($page === 'form') {
+        $pages['form'] = $plan ? ($ride ? 'コースを編集' : 'コースを作成') : ($ride ? '記録を編集' : '記録を追加');
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {

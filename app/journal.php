@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/routes.php';
+
 const COVERS = [
     'izu' => '高原', 'fuji' => '富士山', 'shonan' => '夕暮れ', 'hakone' => '紅葉',
     'city' => '夜景', 'cape' => '海辺', 'fields' => '草原',
@@ -54,13 +56,26 @@ function pointsJson(string $json): string
 function rideFields(array $input, ?array $existing): array
 {
     $ride = [];
-    foreach (['title' => 80, 'departure' => 100, 'destination' => 100, 'route' => 1000, 'note' => 4000] as $key => $limit) {
+    foreach (['title' => 80, 'departure' => 100, 'destination' => 100, 'note' => 4000] as $key => $limit) {
         $ride[$key] = value($input, $key);
         if (!mb_check_encoding($ride[$key], 'UTF-8') || mb_strlen($ride[$key]) > $limit) {
             throw new DomainException("入力内容が長すぎます。上限は{$limit}文字です。");
         }
     }
-    $ride['date'] = value($input, 'date');
+    $plan = $existing ? (bool) $existing['is_plan'] : value($input, 'plan') === '1';
+    $ride['is_plan'] = (int) $plan;
+    $ride['date'] = $plan ? ($existing['date'] ?? date('Y-m-d')) : value($input, 'date');
+    if ($existing && needsRouteReview($existing) && value($input, 'review') !== '1') {
+        throw new DomainException('以前のコース原文と経由地を照合してください。');
+    }
+    $route = submittedRoute($input);
+    validateRoute($route);
+    if (!$existing || $existing['itinerary'] !== null || itinerary($existing) !== $route || needsRouteReview($existing)) {
+        $ride['itinerary'] = routeJson($route);
+    }
+    if ($plan) {
+        $input = array_intersect_key($input, ['cover'=>true]);
+    }
     if (!validDate($ride['date']) || $ride['departure'] === '' || $ride['destination'] === '') {
         throw new DomainException('日付、出発地、目的地を入力してください。');
     }

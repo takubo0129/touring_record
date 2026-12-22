@@ -1,5 +1,5 @@
 <?php
-$latest = query($db, 'SELECT MAX(date) FROM rides WHERE user_id=?', [$uid])->fetchColumn();
+$latest = query($db, 'SELECT MAX(date) FROM rides WHERE user_id=? AND is_plan=0', [$uid])->fetchColumn();
 $month = value($_GET, 'month', substr($latest ?: date('Y-m-d'), 0, 7));
 if (!validDate($month . '-01')) {
     $month = date('Y-m');
@@ -8,7 +8,7 @@ $first = new DateTimeImmutable($month . '-01');
 $prev = $first->modify('-1 month')->format('Y-m');
 $next = $first->modify('+1 month')->format('Y-m');
 $rides = query($db, 'SELECT id, title, destination, date, distance FROM rides
-    WHERE user_id=? AND date>=? AND date<? ORDER BY date, id', [$uid,$month.'-01',$next.'-01'])->fetchAll();
+    WHERE user_id=? AND is_plan=0 AND date>=? AND date<? ORDER BY date, id', [$uid,$month.'-01',$next.'-01'])->fetchAll();
 $byDay = [];
 foreach ($rides as $item) {
     $byDay[$item['date']][] = $item;

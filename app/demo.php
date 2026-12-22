@@ -39,6 +39,16 @@ function createDemo(PDO $db): int
                 'favorite' => (int) in_array($index, [1,4,7], true),
             ]);
         }
+        $plans = [
+            ['伊豆の峠と海をめぐる旅', 'izu', '小田原駅', '下田駅', ['箱根峠','熱海峠','亀石峠','城ヶ崎海岸']],
+            ['湘南、夕暮れの海岸線', 'shonan', '鎌倉駅', '茅ヶ崎海岸', ['稲村ヶ崎','江ノ島']],
+            ['富士山を望む湖畔の道', 'fuji', '御殿場駅', '本栖湖', ['山中湖','忍野八海','河口湖']],
+        ];
+        foreach ($plans as [$title,$cover,$departure,$destination,$via]) {
+            $fields = rideFields(compact('title','cover','departure','destination','via') +
+                ['plan'=>'1', 'avoid'=>['tolls']], null);
+            storeRide($db, $userId, $fields + ['sample'=>1]);
+        }
         return $userId;
     });
 }

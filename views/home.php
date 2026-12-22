@@ -2,7 +2,7 @@
 $stats = summary($db, $uid);
 $badges = stamps($stats);
 $earned = array_filter($badges, fn($badge) => $badge['earned']);
-$recent = query($db, 'SELECT * FROM rides WHERE user_id=? ORDER BY date DESC, id DESC LIMIT 3', [$uid])->fetchAll();
+$recent = query($db, 'SELECT * FROM rides WHERE user_id=? AND is_plan=0 ORDER BY date DESC, id DESC LIMIT 3', [$uid])->fetchAll();
 ?>
 <section class="hero" aria-labelledby="odometer">
   <img src="assets/art/ride.webp" width="2172" height="724" fetchpriority="high" alt="">

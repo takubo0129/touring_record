@@ -7,7 +7,12 @@
   <title><?= h($pages[$page]) ?> | Touring Record</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/routes.css">
   <script type="module" src="assets/app.js"></script>
+  <?php if ($page === 'form' || $page === 'ride'): ?>
+    <script type="module" src="assets/planner.js"></script>
+  <?php endif ?>
+  <?php if ($page === 'share'): ?><script type="module" src="assets/share.js"></script><?php endif ?>
   <?php if (in_array($page, ['ride','form'])): ?>
     <link rel="stylesheet" href="assets/vendor/leaflet.css">
     <script defer src="assets/vendor/leaflet.js"></script>
@@ -20,8 +25,8 @@
   <div class="wrap bar">
     <a class="brand" href="./"><img src="assets/mark.svg" width="54" height="38" alt="">Touring Record</a>
     <nav aria-label="メイン">
-      <?php foreach (['home'=>'house','rides'=>'book-open-text','calendar'=>'calendar-days','stamps'=>'stamp'] as $key=>$symbol): ?>
-        <a href="?p=<?= $key ?>" <?= ($page === $key || ($key === 'rides' && $page === 'ride')) ? 'aria-current="page"' : '' ?>>
+      <?php foreach (['home'=>'house','plans'=>'route','rides'=>'book-open-text','calendar'=>'calendar-days','stamps'=>'stamp'] as $key=>$symbol): ?>
+        <a href="?p=<?= $key ?>" <?= ($page === $key || ($key === ($plan ? 'plans' : 'rides') && in_array($page, ['form','ride','share']))) ? 'aria-current="page"' : '' ?>>
           <?= icon($symbol) ?><?= $pages[$key] ?>
         </a>
       <?php endforeach ?>
@@ -62,7 +67,7 @@
   <?php require __DIR__ . '/' . (in_array($page, ['login','signup','profile']) ? 'account' : $page) . '.php' ?>
 </main>
 <footer class="wrap between">
-  <span>© Touring Record</span>
+  <span>© Touring Record　<a href="?p=policy">利用規約・プライバシー</a></span>
   <?php if ($demo): ?>
     <div>デモ利用中　<a href="?p=login">ログイン</a>　<a href="?p=signup">新規登録</a></div>
   <?php else: ?>
