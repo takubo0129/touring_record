@@ -9,6 +9,9 @@ const save = page => button(page, '記録を保存').click();
 
 test('デモはセッション単位で独立。GET削除、無効なCSRF、他人の記録を拒否', async ({page, browser}) => {
   await page.goto('/');
+  for (const path of ['/var/journal.sqlite', '/app/account.php', '/docs/migration.md']) {
+    expect((await page.request.get(path)).status()).toBe(404);
+  }
   const link = await page.locator('.card-link').first().getAttribute('href');
   const id = new URL(link, page.url()).searchParams.get('id');
   const other = await browser.newContext({baseURL: new URL(page.url()).origin});

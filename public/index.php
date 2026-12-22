@@ -35,7 +35,8 @@ unset($_SESSION['message']);
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
 try {
-    if (!isset($pages[$page])) {
+    // PHP's development server also forwards unknown paths to index.php.
+    if (!empty($_SERVER['PATH_INFO']) || !isset($pages[$page])) {
         throw new OutOfBoundsException();
     }
     $db = database($dbPath);
