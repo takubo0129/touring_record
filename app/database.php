@@ -11,8 +11,38 @@ function database(string $file): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
     $db->exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000');
-    if (!$db->query('PRAGMA user_version')->fetchColumn()) {
-        $db->exec(file_get_contents(__DIR__ . '/schema.sql'));
+    // SQLite versions without the JSON1 extension (including shared hosting)
+    // can still search ordered stop names without changing the stored itinerary.
+    $db->sqliteCreateFunction('touring_stop_matches', static function (?string $itinerary, string $term): int {
+        $route = $itinerary === null ? null : json_decode($itinerary, true);
+        $stops = is_array($route) ? ($route['stops'] ?? []) : [];
+        if (!is_array($stops)) {
+            return 0;
+        }
+        foreach ($stops as $stop) {
+            if (is_array($stop) && is_string($stop['name'] ?? null)
+                && str_contains(strtolower($stop['name']), strtolower($term))) {
+                return 1;
+            }
+        }
+        return 0;
+    }, 2, PDO::SQLITE_DETERMINISTIC);
+
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() < 2) {
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            // Re-read inside the write lock in case another request finished setup.
+            if (!$db->query('PRAGMA user_version')->fetchColumn()) {
+                $db->exec(file_get_contents(__DIR__ . '/schema.sql'));
+            }
+            if ((int) $db->query('PRAGMA user_version')->fetchColumn() === 1) {
+                $db->exec(file_get_contents(__DIR__ . '/routes.sql'));
+            }
+            $db->exec('COMMIT');
+        } catch (Throwable $e) {
+            $db->exec('ROLLBACK');
+            throw $e;
+        }
     }
     return $db;
 }
@@ -73,16 +103,18 @@ function summary(PDO $db, int $userId): array
         COUNT(CASE WHEN start_time < '06:00' AND start_time != '' THEN 1 END) AS dawn,
         COUNT(CASE WHEN start_time >= '18:00' THEN 1 END) AS night,
         COUNT(CASE WHEN rating = 5 THEN 1 END) AS perfect
-        FROM rides WHERE user_id = ?", [$userId])->fetch();
+        FROM rides WHERE user_id = ? AND is_plan = 0", [$userId])->fetch();
 }
 
 function searchRides(PDO $db, int $userId, array $filter, int $limit = 12): array
 {
-    $where = 'user_id = ?';
-    $params = [$userId];
+    $where = 'user_id = ? AND is_plan = ?';
+    $params = [$userId, (int) ($filter['plan'] ?? false)];
     if ($filter['q'] !== '') {
-        $where .= " AND instr(lower(title || ' ' || departure || ' ' || destination || ' ' || route || ' ' || note), lower(?)) > 0";
-        $params[] = $filter['q'];
+        $where .= " AND (instr(lower(title || ' ' || departure || ' ' || destination || ' ' || note), lower(?)) > 0
+            OR (itinerary IS NULL AND instr(lower(route), lower(?)) > 0)
+            OR touring_stop_matches(itinerary, ?) = 1)";
+        array_push($params, $filter['q'], $filter['q'], $filter['q']);
     }
     if ($filter['rating']) {
         $where .= ' AND rating >= ?';

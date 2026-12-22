@@ -5,6 +5,7 @@
 *.db
 *.sql
 !app/schema.sql
+!app/routes.sql
 *.zip
 *.log
 var/

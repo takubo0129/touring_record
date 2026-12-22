@@ -125,7 +125,7 @@ test('新規登録では自作分だけ引き継ぐ。プロフィール・ロ�
 
 test('主要画面で横幅超過なし、WCAG自動検査', async ({page, browserName}) => {
   const found = [];
-  for (const route of ['home','rides','calendar','form','stamps','signup','login']) {
+  for (const route of ['home','rides','plans','calendar','form','form&plan=1','stamps','signup','login','policy']) {
     await page.goto('/?p='+route);
     await page.evaluate(()=>document.fonts.ready);
     const overflow = await page.evaluate(()=>document.documentElement.scrollWidth - innerWidth);

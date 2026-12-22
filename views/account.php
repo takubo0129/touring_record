@@ -25,7 +25,7 @@ $field = fn($name) => h($values[$name] ?? '');
         <?php foreach (['未回答','男性','女性','その他'] as $gender): ?><option <?= $gender===$field('gender') ? 'selected' : '' ?>><?= $gender ?></option><?php endforeach ?>
       </select></label>
     <?php elseif ($signup): ?>
-      <label class="check"><input type="checkbox" name="transfer" checked>デモで自分が追加した記録を引き継ぐ</label>
+      <label class="check"><input type="checkbox" name="transfer" checked>デモで自分が追加した記録とコースを引き継ぐ</label>
     <?php else: ?>
       <p class="hint">ログインすると、デモで追加した記録は消えます。</p>
     <?php endif ?>

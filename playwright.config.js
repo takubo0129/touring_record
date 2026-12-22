@@ -13,8 +13,11 @@ module.exports = defineConfig({
     { name: 'chromium', use: { browserName: 'chromium', viewport: {width:1366,height:960} } },
     { name: 'webkit', use: { browserName: 'webkit', viewport: {width:390,height:844}, isMobile:true, hasTouch:true } },
   ],
-  webServer: {
+  webServer: [{
     command: 'php -S 127.0.0.1:8874 -t public', url: baseURL, stderr: 'ignore',
-    env: {TOURING_DB: join(testDir,'test.sqlite')},
-  },
+    env: {TOURING_DB: join(testDir,'test.sqlite'), GOOGLE_MAPS_BROWSER_KEY:''},
+  }, {
+    command: 'php -S 127.0.0.1:8875 -t public', url: 'http://127.0.0.1:8875', stderr:'ignore',
+    env: {TOURING_DB:join(testDir,'mock-maps.sqlite'), GOOGLE_MAPS_BROWSER_KEY:'playwright-stub'},
+  }],
 });

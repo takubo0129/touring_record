@@ -66,7 +66,7 @@ if (editor) {
     }
   });
   const upload = editor.elements.photo;
-  upload.addEventListener('change', () => {
+  upload?.addEventListener('change', () => {
     upload.setCustomValidity(upload.files[0]?.size > 2097152 ? '写真は2 MB以内で選んでください。' : '');
     upload.reportValidity();
   });
