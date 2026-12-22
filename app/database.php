@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+
+function database(string $file): PDO
+{
+    if (!is_dir(dirname($file))) {
+        mkdir(dirname($file), 0700, true);
+    }
+    $db = new PDO('sqlite:' . $file, null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    $db->exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000');
+    if (!$db->query('PRAGMA user_version')->fetchColumn()) {
+        $db->exec(file_get_contents(__DIR__ . '/schema.sql'));
+    }
+    return $db;
+}
+
+function query(PDO $db, string $sql, array $params = []): PDOStatement
+{
+    $statement = $db->prepare($sql);
+    $statement->execute($params);
+    return $statement;
+}
+
+function transaction(PDO $db, callable $operation): mixed
+{
+    $db->beginTransaction();
+    try {
+        $result = $operation();
+        $db->commit();
+        return $result;
+    } catch (Throwable $error) {
+        $db->rollBack();
+        throw $error;
+    }
+}
+
+function ownRide(PDO $db, int $userId, int $id): array
+{
+    $ride = query($db, 'SELECT * FROM rides WHERE user_id = ? AND id = ?', [$userId, $id])->fetch();
+    if (!$ride) {
+        throw new OutOfBoundsException();
+    }
+    return $ride;
+}
+
+// Keys come from the validated form or the explicit importer mapping.
+function storeRide(PDO $db, int $userId, array $fields, ?int $id = null): int
+{
+    $keys = array_keys($fields);
+    $values = array_values($fields);
+    if ($id === null) {
+        $cols = implode(', ', $keys);
+        $marks = implode(', ', array_fill(0, count($keys), '?'));
+        query($db, "INSERT INTO rides (user_id, $cols) VALUES (?, $marks)", [$userId, ...$values]);
+        return (int) $db->lastInsertId();
+    }
+    $set = implode(', ', array_map(fn($key) => "$key = ?", $keys));
+    $result = query($db, "UPDATE rides SET $set WHERE user_id = ? AND id = ?", [...$values, $userId, $id]);
+    if (!$result->rowCount()) {
+        throw new OutOfBoundsException();
+    }
+    return $id;
+}
+
+function summary(PDO $db, int $userId): array
+{
+    return query($db, "SELECT COUNT(*) AS trips, COALESCE(ROUND(SUM(distance), 2), 0) AS km,
+        COALESCE(SUM(minutes), 0) AS minutes, COALESCE(MAX(distance), 0) AS longest,
+        COUNT(DISTINCT substr(date, 1, 7)) AS months, COUNT(DISTINCT destination) AS places,
+        COUNT(CASE WHEN start_time < '06:00' AND start_time != '' THEN 1 END) AS dawn,
+        COUNT(CASE WHEN start_time >= '18:00' THEN 1 END) AS night,
+        COUNT(CASE WHEN rating = 5 THEN 1 END) AS perfect
+        FROM rides WHERE user_id = ?", [$userId])->fetch();
+}
+
+function searchRides(PDO $db, int $userId, array $filter, int $limit = 12): array
+{
+    $where = 'user_id = ?';
+    $params = [$userId];
+    if ($filter['q'] !== '') {
+        $where .= " AND instr(lower(title || ' ' || departure || ' ' || destination || ' ' || route || ' ' || note), lower(?)) > 0";
+        $params[] = $filter['q'];
+    }
+    if ($filter['rating']) {
+        $where .= ' AND rating >= ?';
+        $params[] = $filter['rating'];
+    }
+    if ($filter['favorite']) {
+        $where .= ' AND favorite = 1';
+    }
+    if ($filter['date'] !== '') {
+        $where .= ' AND date = ?';
+        $params[] = $filter['date'];
+    }
+    $order = match ($filter['sort']) {
+        'oldest' => 'date, id',
+        'distance' => 'distance DESC, date DESC, id DESC',
+        'rating' => 'rating DESC, date DESC, id DESC',
+        default => 'date DESC, id DESC',
+    };
+    $total = (int) query($db, "SELECT count(*) FROM rides WHERE $where", $params)->fetchColumn();
+    $pages = max(1, (int) ceil($total / $limit));
+    $page = min($pages, max(1, $filter['page']));
+    $offset = ($page - 1) * $limit;
+    $rides = query($db, "SELECT * FROM rides WHERE $where ORDER BY $order LIMIT $limit OFFSET $offset", $params)->fetchAll();
+    return compact('rides', 'total', 'pages', 'page');
+}

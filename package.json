@@ -1,0 +1,12 @@
+{
+  "name": "touring-record",
+  "private": true,
+  "scripts": {
+    "test": "php tests/integration.php && playwright test",
+    "screenshots": "CAPTURE=1 playwright test screenshots --project=chromium"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.62.1"
+  }
+}
