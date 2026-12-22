@@ -4,6 +4,7 @@
 *.sqlite*
 *.db
 *.sql
+!app/schema.sql
 *.zip
 *.log
 var/
